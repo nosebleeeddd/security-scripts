@@ -7,7 +7,8 @@
 
 # Use only on networks and devices you are authorized to manage.
 # Use on your Machine or VPS for an added layer of local obscurity.
-
+# MAY DISRUPT YOUR SSH CONNECTION! 
+# USE ON EXTERNAL ADAPTER OR INTERFACE THAT IS TESTING NETWORK!
 
 #Update/Install Dependencies
 #sudo apt update
