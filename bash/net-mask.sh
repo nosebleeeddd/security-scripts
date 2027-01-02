@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Anonymizer v2 - temporary Wi-Fi MAC and optional DHCP hostname via NetworkManager.
+# NET-MASK v2 - temporary Wi-Fi MAC and optional DHCP hostname via NetworkManager.
 # Does not change the system hostname, /etc/hostname, or /etc/hosts.
 # Use only on devices and networks you own or are authorized to administer.
 
 #Installation/Run
-#chmod +x shapeshifter.sh
+#chmod +x net-mask.sh
 #sudo apt update
 #sudo apt install -y network-manager iproute2
-#sudo --preserve-env=SSH_CONNECTION ./shapeshifter.sh
+#sudo --preserve-env=SSH_CONNECTION ./net-mask.sh
 
 set -uo pipefail
 
@@ -30,13 +30,20 @@ RESTORING=0
 banner() {
     clear 2>/dev/null || true
     cat <<'BANNER'
-    ___    _   ______  _   ____  ____  ____________   __________
-   /   |  / | / / __ \/ | / /\ \/ /  |/  /  _/__  /  / ____/ __ \
-  / /| | /  |/ / / / /  |/ /  \  / /|_/ // /   / /  / __/ / /_/ /
- / ___ |/ /|  / /_/ / /|  /   / / /  / // /   / /__/ /___/ _, _/
-/_/  |_/_/ |_/\____/_/ |_/   /_/_/  /_/___/  /____/_____/_/ |_|      
+     ...     ...                     s                 ...     ..      ..                    .x+=:.         ..
+  .=*8888n.."%888:                  :8               x*8888x.:*8888: -"888:                 z`    ^%  < .z@8"`
+ X    ?8888f '8888                 .88              X   48888X `8888H  8888                    .   <k  !@88E
+ 88x. '8888X  8888>       .u      :888ooo          X8x.  8888X  8888X  !888>        u        .@8Ned8"  '888E   u
+'8888k 8888X  '"*8h.   ud8888.  -*8888888          X8888 X8888  88888   "*8%-    us888u.   .@^%8888"    888E u@8NL
+ "8888 X888X .xH8    :888'8888.   8888             '*888!X8888> X8888  xH8>   .@88 "8888" x88:  `)8b.   888E`"88*"
+   `8" X888!:888X    d888 '88%"   8888               `?8 `8888  X888X X888>   9888  9888  8888N=*8888   888E .dN.
+  =~`  X888 X888X    8888.+"      8888               -^  '888"  X888  8888>   9888  9888   %8"    R88   888E~8888
+   :h. X8*` !888X    8888L       .8888Lu= 88888888    dx '88~x. !88~  8888>   9888  9888    @8Wou 9%    888E '888&
+  X888xX"   '8888..: '8888c. .+  ^%888*   88888888  .8888Xf.888x:!    X888X.: 9888  9888  .888888P`     888E  9888.
+:~`888f     '*888*"   "88888%      'Y"             :""888":~"888"     `888*"  "888*""888" `   ^"F     '"888*" 4888"
+    ""        `"`       "YP'                           "~'    "~        ""     ^Y"   ^Y'                 ""    ""
 
-                            Network Interface Utility
+                            Network Interface Utility v2
 BANNER
     echo
 }
@@ -229,7 +236,7 @@ main() {
 
     local hex mac name='' args=()
 
-    ((EUID == 0)) || die 'Run with: sudo --preserve-env=SSH_CONNECTION ./shapeshifter.sh'
+    ((EUID == 0)) || die 'Run with: sudo --preserve-env=SSH_CONNECTION ./net-mask.sh'
     require_commands
     select_interface
     save_settings
