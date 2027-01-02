@@ -157,31 +157,67 @@ check_ssh() {
     done
 }
 
+
 restore() {
-    local index args=()
+    local index args=() attempt
     ((CHANGED)) || return 0
     ((RESTORING)) && return 0
     RESTORING=1
-    CHANGED=0
 
     info 'Restoring original NetworkManager profile settings...'
+
     for index in "${!PROPS[@]}"; do
         args+=("${PROPS[index]}" "${OLD[index]}")
     done
 
-    # Bring the profile down if it is still active; it may already be down.
+    # Disconnect the profile before restoring its settings.
     nmcli connection down uuid "$CON_UUID" >/dev/null 2>&1 || true
 
-    if nmcli connection modify uuid "$CON_UUID" "${args[@]}"; then
-        if nmcli connection up uuid "$CON_UUID" ifname "$IFACE"; then
-            info 'Original settings restored and connection brought back up.'
-        else
-            warn 'Original profile settings were restored, but reconnect failed. Reconnect manually with nmcli.'
+    # Retry restoring the original profile settings up to 3 times.
+    for attempt in 1 2 3; do
+        info "Restoration attempt $attempt/3..."
+
+        if nmcli connection modify uuid "$CON_UUID" "${args[@]}"; then
+            CHANGED=0
+            info 'Original NetworkManager settings restored.'
+            break
         fi
-    else
-        warn "RESTORE FAILED. Check NetworkManager profile $CON_UUID manually."
+
+        warn "Restoration attempt $attempt failed."
+
+        if ((attempt < 3)); then
+            sleep 2
+        fi
+    done
+
+    # If settings could not be restored, stop and report manual recovery.
+    if ((CHANGED)); then
+        warn "RESTORE FAILED after 3 attempts."
+        warn "Manually check NetworkManager profile: $CON_UUID"
+        return 1
     fi
+
+    # Retry reconnecting the original profile up to 3 times.
+    for attempt in 1 2 3; do
+        info "Reconnection attempt $attempt/3..."
+
+        if nmcli connection up uuid "$CON_UUID" ifname "$IFACE"; then
+            info 'Original settings restored and connection successfully reconnected.'
+            return 0
+        fi
+
+        warn "Reconnection attempt $attempt failed."
+
+        if ((attempt < 3)); then
+            sleep 2
+        fi
+    done
+
+    warn 'Original settings were restored, but reconnection failed.'
+    warn "Reconnect manually using: nmcli connection up uuid $CON_UUID ifname $IFACE"
+    return 1
 }
+
 
 on_signal() {
     local code=$1
